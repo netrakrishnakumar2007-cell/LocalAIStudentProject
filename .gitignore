@@ -1,0 +1,29 @@
+# Virtual environment
+.venv/
+
+# Python cache and bytecode
+__pycache__/
+*.py[cod]
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+
+# SQLite databases
+students.db
+*.db
+*.db-shm
+*.db-wal
+
+# Environment variables
+.env
+
+# Editor directories
+.idea/
+.vscode/
+
+# Temporary and generated files
+*.log
+*.tmp
+*.swp
+.DS_Store

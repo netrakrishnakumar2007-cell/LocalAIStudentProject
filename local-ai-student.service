@@ -1,0 +1,19 @@
+[Unit]
+Description=Local AI-Powered Student Management System (FastAPI)
+After=network-online.target ollama.service
+Wants=network-online.target ollama.service
+
+[Service]
+Type=simple
+User=vardhini_k
+Group=vardhini_k
+WorkingDirectory=/home/vardhini_k/LocalAIStudentProject
+Environment="PATH=/home/vardhini_k/LocalAIStudentProject/.venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+ExecStart=/home/vardhini_k/LocalAIStudentProject/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
