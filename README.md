@@ -36,26 +36,35 @@ There is no frontend; interact with the API via HTTP clients or the built-in Swa
 - **Ollama** with **`llama3.2:1b`** (local HTTP API via Python standard library `urllib`)
 - **Linux `systemd` & `journalctl`**
 
+## AI Model Selection
+
+This project uses `llama3.2:1b` through Ollama.
+
+I selected this model because:
+- It is lightweight and suitable for running locally.
+- It requires fewer system resources than larger models.
+- It allows AI question-answering without paid cloud API services.
+
 ## Project Structure
 
-```text
 LocalAIStudentProject/
 ├── app/
 │   ├── __init__.py
-│   ├── main.py              # FastAPI app, lifespan table creation, router registration, /health
-│   ├── database.py          # SQLite engine, SessionLocal, Base, and get_db dependency
-│   ├── models.py            # SQLAlchemy ORM models (Student, AIHistory)
-│   ├── schemas.py           # Pydantic request/response schemas
-│   ├── crud.py              # Database operations for students and AI history
+│   ├── main.py
+│   ├── database.py
+│   ├── models.py
+│   ├── schemas.py
+│   ├── crud.py
 │   └── routers/
 │       ├── __init__.py
-│       ├── students.py      # Student CRUD endpoints (/students)
-│       └── ai.py            # Ollama integration & history endpoints (/ai)
-├── local-ai-student.service # systemd unit file
-├── requirements.txt         # Direct Python dependencies
-├── .gitignore               # Excludes .venv/, students.db, caches, editor & temp files
+│       ├── students.py
+│       ├── notes.py
+│       └── ai.py
+├── screenshots/
+├── local-ai-student.service
+├── requirements.txt
+├── .gitignore
 └── README.md
-```
 
 > `students.db` and `.venv/` are generated locally and excluded from version control via `.gitignore`.
 
@@ -91,27 +100,289 @@ LocalAIStudentProject/
 4. **Run the API server manually:**
    ```bash
    uvicorn app.main:app --host 0.0.0.0 --port 8000
-   ```
-   (For local development with auto-reload, add `--reload`.)
+   ```   (For local development with auto-reload, add `--reload`.)
 
 ## API Endpoints
 
 | Method | Path | Description | Status Codes |
 |---|---|---|---|
-| `GET` | `/health` | Health check (`{"status": "ok"}`) | `200` |
-| `POST` | `/students` | Create a new student | `201`, `409`, `422` |
-| `GET` | `/students` | List all students | `200` |
-| `GET` | `/students/{id}` | Get a student by ID | `200`, `404` |
-| `PUT` | `/students/{id}` | Update an existing student by ID | `200`, `404`, `409`, `422` |
-| `DELETE` | `/students/{id}` | Delete a student by ID | `204`, `404` |
-| `POST` | `/ai/ask` | Send a question to `llama3.2:1b` and store the Q&A pair | `201`, `422`, `502`, `503` |
-| `GET` | `/ai/history` | Retrieve saved Q&A history (newest first) | `200` |
+| GET | `/health` | Health check | 200 |
+| POST | `/students` | Create a student | 201, 409, 422 |
+| GET | `/students` | List all students | 200 |
+| GET | `/students/{id}` | Get a student by ID | 200, 404 |
+| PUT | `/students/{id}` | Update a student | 200, 404, 409, 422 |
+| DELETE | `/students/{id}` | Delete a student | 204, 404 |
+| POST | `/notes/` | Create a note | 201, 422 |
+| GET | `/notes/` | List all notes | 200 |
+| GET | `/notes/{note_id}` | Get a note by ID | 200, 404 |
+| PUT | `/notes/{note_id}` | Update a note | 200, 404, 422 |
+| DELETE | `/notes/{note_id}` | Delete a note | 204, 404 |
+| POST | `/ai/ask` | Ask the local AI model and save the Q&A | 201, 422, 502, 503 |
+| GET | `/ai/history` | Retrieve saved AI questions and answers | 200 |
 
 ### Example Request Bodies
 
 `POST /students` / `PUT /students/{id}`:
 ```json
-{
+   ollama pull llama3.2:1b
+   curl http://127.0.0.1:11434/api/tags
+   ```
+
+2. **Create and activate a virtual environment inside the project directory:**
+   ```bash
+   cd LocalAIStudentProject
+   python3 -m venv .venv
+   source .venv/bin/activate
+   ```
+
+3. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. **Run the API server manually:**
+   ```bash
+   uvicorn app.main:app --host 0.0.0.0 --port 8000
+   ```   (For local development with auto-reload, add `--reload`.)
+
+## API Endpoints
+
+| Method | Path | Description | Status Codes |
+|---|---|---|---|
+| GET | `/health` | Health check | 200 |
+| POST | `/students` | Create a student | 201, 409, 422 |
+| GET | `/students` | List all students | 200 |
+| GET | `/students/{id}` | Get a student by ID | 200, 404 |
+| PUT | `/students/{id}` | Update a student | 200, 404, 409, 422 |
+| DELETE | `/students/{id}` | Delete a student | 204, 404 |
+| POST | `/notes/` | Create a note | 201, 422 |
+| GET | `/notes/` | List all notes | 200 |
+| GET | `/notes/{note_id}` | Get a note by ID | 200, 404 |
+| PUT | `/notes/{note_id}` | Update a note | 200, 404, 422 |
+| DELETE | `/notes/{note_id}` | Delete a note | 204, 404 |
+| POST | `/ai/ask` | Ask the local AI model and save the Q&A | 201, 422, 502, 503 |
+| GET | `/ai/history` | Retrieve saved AI questions and answers | 200 |
+
+### Example Request Bodies
+
+`POST /students` / `PUT /students/{id}`:
+```json
+{   ollama pull llama3.2:1b
+   curl http://127.0.0.1:11434/api/tags
+   ```
+
+2. **Create and activate a virtual environment inside the project directory:**
+   ```bash
+   cd LocalAIStudentProject
+   python3 -m venv .venv
+   source .venv/bin/activate
+   ```
+
+3. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. **Run the API server manually:**
+   ```bash
+   uvicorn app.main:app --host 0.0.0.0 --port 8000
+   ```   (For local development with auto-reload, add `--reload`.)
+
+## API Endpoints
+
+| Method | Path | Description | Status Codes |
+|---|---|---|---|
+| GET | `/health` | Health check | 200 |
+| POST | `/students` | Create a student | 201, 409, 422 |
+| GET | `/students` | List all students | 200 |
+| GET | `/students/{id}` | Get a student by ID | 200, 404 |
+| PUT | `/students/{id}` | Update a student | 200, 404, 409, 422 |
+| DELETE | `/students/{id}` | Delete a student | 204, 404 |
+| POST | `/notes/` | Create a note | 201, 422 |
+| GET | `/notes/` | List all notes | 200 |
+| GET | `/notes/{note_id}` | Get a note by ID | 200, 404 |
+| PUT | `/notes/{note_id}` | Update a note | 200, 404, 422 |
+| DELETE | `/notes/{note_id}` | Delete a note | 204, 404 |
+| POST | `/ai/ask` | Ask the local AI model and save the Q&A | 201, 422, 502, 503 |
+| GET | `/ai/history` | Retrieve saved AI questions and answers | 200 |
+
+### Example Request Bodies
+
+`POST /students` / `PUT /students/{id}`:
+```json
+{   ollama pull llama3.2:1b
+   curl http://127.0.0.1:11434/api/tags
+   ```
+
+2. **Create and activate a virtual environment inside the project directory:**
+   ```bash
+   cd LocalAIStudentProject
+   python3 -m venv .venv
+   source .venv/bin/activate
+   ```
+
+3. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. **Run the API server manually:**
+   ```bash
+   uvicorn app.main:app --host 0.0.0.0 --port 8000
+   ```   (For local development with auto-reload, add `--reload`.)
+
+## API Endpoints
+
+| Method | Path | Description | Status Codes |
+|---|---|---|---|
+| GET | `/health` | Health check | 200 |
+| POST | `/students` | Create a student | 201, 409, 422 |
+| GET | `/students` | List all students | 200 |
+| GET | `/students/{id}` | Get a student by ID | 200, 404 |
+| PUT | `/students/{id}` | Update a student | 200, 404, 409, 422 |
+| DELETE | `/students/{id}` | Delete a student | 204, 404 |
+| POST | `/notes/` | Create a note | 201, 422 |
+| GET | `/notes/` | List all notes | 200 |
+| GET | `/notes/{note_id}` | Get a note by ID | 200, 404 |
+| PUT | `/notes/{note_id}` | Update a note | 200, 404, 422 |
+| DELETE | `/notes/{note_id}` | Delete a note | 204, 404 |
+| POST | `/ai/ask` | Ask the local AI model and save the Q&A | 201, 422, 502, 503 |
+| GET | `/ai/history` | Retrieve saved AI questions and answers | 200 |
+
+### Example Request Bodies
+
+`POST /students` / `PUT /students/{id}`:
+```json
+{   ollama pull llama3.2:1b
+   curl http://127.0.0.1:11434/api/tags
+   ```
+
+2. **Create and activate a virtual environment inside the project directory:**
+   ```bash
+   cd LocalAIStudentProject
+   python3 -m venv .venv
+   source .venv/bin/activate
+   ```
+
+3. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. **Run the API server manually:**
+   ```bash
+   uvicorn app.main:app --host 0.0.0.0 --port 8000
+   ```   (For local development with auto-reload, add `--reload`.)
+
+## API Endpoints
+
+| Method | Path | Description | Status Codes |
+|---|---|---|---|
+| GET | `/health` | Health check | 200 |
+| POST | `/students` | Create a student | 201, 409, 422 |
+| GET | `/students` | List all students | 200 |
+| GET | `/students/{id}` | Get a student by ID | 200, 404 |
+| PUT | `/students/{id}` | Update a student | 200, 404, 409, 422 |
+| DELETE | `/students/{id}` | Delete a student | 204, 404 |
+| POST | `/notes/` | Create a note | 201, 422 |
+| GET | `/notes/` | List all notes | 200 |
+| GET | `/notes/{note_id}` | Get a note by ID | 200, 404 |
+| PUT | `/notes/{note_id}` | Update a note | 200, 404, 422 |
+| DELETE | `/notes/{note_id}` | Delete a note | 204, 404 |
+| POST | `/ai/ask` | Ask the local AI model and save the Q&A | 201, 422, 502, 503 |
+| GET | `/ai/history` | Retrieve saved AI questions and answers | 200 |
+
+### Example Request Bodies
+
+`POST /students` / `PUT /students/{id}`:
+```json
+{   ollama pull llama3.2:1b
+   curl http://127.0.0.1:11434/api/tags
+   ```
+
+2. **Create and activate a virtual environment inside the project directory:**
+   ```bash
+   cd LocalAIStudentProject
+   python3 -m venv .venv
+   source .venv/bin/activate
+   ```
+
+3. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. **Run the API server manually:**
+   ```bash
+   uvicorn app.main:app --host 0.0.0.0 --port 8000
+   ```   (For local development with auto-reload, add `--reload`.)
+
+## API Endpoints
+
+| Method | Path | Description | Status Codes |
+|---|---|---|---|
+| GET | `/health` | Health check | 200 |
+| POST | `/students` | Create a student | 201, 409, 422 |
+| GET | `/students` | List all students | 200 |
+| GET | `/students/{id}` | Get a student by ID | 200, 404 |
+| PUT | `/students/{id}` | Update a student | 200, 404, 409, 422 |
+| DELETE | `/students/{id}` | Delete a student | 204, 404 |
+| POST | `/notes/` | Create a note | 201, 422 |
+| GET | `/notes/` | List all notes | 200 |
+| GET | `/notes/{note_id}` | Get a note by ID | 200, 404 |
+| PUT | `/notes/{note_id}` | Update a note | 200, 404, 422 |
+| DELETE | `/notes/{note_id}` | Delete a note | 204, 404 |
+| POST | `/ai/ask` | Ask the local AI model and save the Q&A | 201, 422, 502, 503 |
+| GET | `/ai/history` | Retrieve saved AI questions and answers | 200 |
+
+### Example Request Bodies
+
+`POST /students` / `PUT /students/{id}`:
+```json
+{   ollama pull llama3.2:1b
+   curl http://127.0.0.1:11434/api/tags
+   ```
+
+2. **Create and activate a virtual environment inside the project directory:**
+   ```bash
+   cd LocalAIStudentProject
+   python3 -m venv .venv
+   source .venv/bin/activate
+   ```
+
+3. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. **Run the API server manually:**
+   ```bash
+   uvicorn app.main:app --host 0.0.0.0 --port 8000
+   ```   (For local development with auto-reload, add `--reload`.)
+
+## API Endpoints
+
+| Method | Path | Description | Status Codes |
+|---|---|---|---|
+| GET | `/health` | Health check | 200 |
+| POST | `/students` | Create a student | 201, 409, 422 |
+| GET | `/students` | List all students | 200 |
+| GET | `/students/{id}` | Get a student by ID | 200, 404 |
+| PUT | `/students/{id}` | Update a student | 200, 404, 409, 422 |
+| DELETE | `/students/{id}` | Delete a student | 204, 404 |
+| POST | `/notes/` | Create a note | 201, 422 |
+| GET | `/notes/` | List all notes | 200 |
+| GET | `/notes/{note_id}` | Get a note by ID | 200, 404 |
+| PUT | `/notes/{note_id}` | Update a note | 200, 404, 422 |
+| DELETE | `/notes/{note_id}` | Delete a note | 204, 404 |
+| POST | `/ai/ask` | Ask the local AI model and save the Q&A | 201, 422, 502, 503 |
+| GET | `/ai/history` | Retrieve saved AI questions and answers | 200 |
+
+### Example Request Bodies
+
+`POST /students` / `PUT /students/{id}`:
+```json
+{{
   "name": "Alice Smith",
   "age": 21,
   "email": "alice@example.com",
@@ -121,8 +392,7 @@ LocalAIStudentProject/
 
 Validation rules:
 - `name`: string, 1–200 characters
-- `age`: integer, `1`–`149`
-- `email`: valid email format, 3–254 characters, unique across students
+- `age`: integer, `1`–`149`- `email`: valid email format, 3–254 characters, unique across students
 - `course`: string, 1–200 characters
 
 `POST /ai/ask`:
@@ -145,6 +415,16 @@ Response (`201`):
   "created_at": "2026-12-27T00:00:00"
 }
 ```
+`POST /notes/` and `PUT /notes/{note_id}`:
+
+{
+  "title": "Learning FastAPI",
+  "content": "Practising CRUD operations using FastAPI and SQLite."
+}
+
+Validation rules:
+- title: string, 1–200 characters
+- content: non-empty strin
 
 ## Swagger Documentation
 
@@ -212,3 +492,19 @@ sudo journalctl -u local-ai-student.service -b --no-pager
   - Unreachable service returns `503 Service Unavailable`; HTTP errors, invalid JSON, or empty responses return `502 Bad Gateway`.
 - **Server binding:** `0.0.0.0:8000` (configured in `local-ai-student.service`).
 - **Version control hygiene:** `.gitignore` excludes `.venv/`, `students.db`, `*.db`, `*.db-shm`, `*.db-wal`, `__pycache__/`, `*.py[cod]`, `.pytest_cache/`, `.coverage`, `.env`, `.idea/`, `.vscode/`, and temporary files.
+
+## Challenges Faced and Solutions
+
+**Problem:** Initially, I needed to understand how to keep my FastAPI application running in the background and make it restart automatically if it stopped unexpectedly.
+
+**Solution:** I configured a systemd service with `Restart=on-failure`. I tested it by terminating the running process and verified that systemd automatically restarted the application.
+
+## Screenshots
+
+The following screenshots demonstrate the project implementation and testing:
+
+1. Ollama model availability and response.
+2. Notes CRUD endpoints and successful API requests.
+3. AI question answering and saved AI history.
+4. systemd service status and automatic restart.
+5. journalctl service logs.

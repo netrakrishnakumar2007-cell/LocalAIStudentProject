@@ -5,7 +5,7 @@ from fastapi import FastAPI
 
 from app import models  # noqa: F401
 from app.database import Base, engine
-from app.routers import ai, students
+from app.routers import ai, notes, students
 
 
 @asynccontextmanager
@@ -22,7 +22,7 @@ app = FastAPI(
 
 app.include_router(students.router)
 app.include_router(ai.router)
-
+app.include_router(notes.router)
 
 @app.get("/health")
 async def health_check() -> dict[str, str]:

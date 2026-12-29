@@ -38,3 +38,20 @@ class AIHistoryResponse(BaseModel):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+class NoteBase(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    content: str = Field(min_length=1)
+
+
+class NoteCreate(NoteBase):
+    pass
+
+
+class NoteUpdate(NoteBase):
+    pass
+
+
+class NoteResponse(NoteBase):
+    id: int
+
+    model_config = ConfigDict(from_attributes=True)

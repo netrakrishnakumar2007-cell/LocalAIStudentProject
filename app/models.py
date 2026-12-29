@@ -28,3 +28,11 @@ class AIHistory(Base):
         nullable=False,
         default=lambda: datetime.now(timezone.utc),
     )
+class Note(Base):
+    __tablename__ = "notes"
+
+    id: Mapped[int] = mapped_column(
+        Integer, primary_key=True, autoincrement=True
+    )
+    title: Mapped[str] = mapped_column(String, nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
