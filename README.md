@@ -1,53 +1,71 @@
 # Local AI-Powered Student Management System
 
-Backend-only REST API built with Python, FastAPI, SQLAlchemy ORM, Pydantic, and SQLite, integrated with a locally running Ollama LLM (`llama3.2:1b`). The service is configured to run in the background on Ubuntu/WSL using `systemd` and logs through `journalctl`.
+### Backend REST API with Local AI Integration
 
-## Overview
+**Developed by:** NETRA K
 
-This project provides:
-- Student record management via RESTful CRUD endpoints backed by SQLite.
-- Local AI question-answering powered by Ollama (`llama3.2:1b`) with full Q&A history persisted in SQLite.
-- A ready-to-use `systemd` unit file for automatic startup, crash recovery, and centralized journal logging.
+---
 
-There is no frontend; interact with the API via HTTP clients or the built-in Swagger UI at `/docs`.
+## 1. Project Overview
 
-## Features
+The **Local AI-Powered Student Management System** is a backend REST API developed using Python and FastAPI. It provides student record management and note management through CRUD operations, along with AI-powered question answering using a locally running Ollama model.
 
-- FastAPI REST API with interactive OpenAPI/Swagger documentation
-- Student CRUD operations (`POST`, `GET`, `PUT`, `DELETE`) with Pydantic validation
-- Duplicate email protection (`HTTP 409 Conflict`) and missing-record handling (`HTTP 404 Not Found`)
-- SQLite database persistence with automatic table creation on startup
-- Local AI question-answering using Ollama and `llama3.2:1b`
-  - `POST /ai/ask` to query the local model and persist the Q&A pair
-  - `GET /ai/history` to retrieve saved question-and-answer history
-- Graceful error handling when the local Ollama service is unreachable or returns an invalid response (`HTTP 502` / `HTTP 503`)
-- Linux `systemd` background service (`local-ai-student.service`)
-- Automatic restart after failure (`Restart=on-failure`, `RestartSec=5`)
-- Logging via `journalctl`
+The application uses SQLite for persistent data storage and runs as a Linux background service using systemd, with automatic restart and centralized logging through journalctl.
 
-## Technologies Used
+**This is a backend-only application.** Its APIs can be accessed and tested using HTTP clients or the interactive Swagger documentation.
 
-- **Python** 3.14
-- **FastAPI** (`0.168.5`)
-- **Uvicorn** (`0.58.0`)
-- **SQLAlchemy ORM** (`2.1.10`)
-- **Pydantic** (`2.14.4`, installed via FastAPI)
-- **SQLite** (local file database)
-- **Ollama** with **`llama3.2:1b`** (local HTTP API via Python standard library `urllib`)
-- **Linux `systemd` & `journalctl`**
+## 2. Features
 
-## AI Model Selection
+- **Student Management:** Create, retrieve, update and delete student records.
+- **Notes Management:** Perform CRUD operations on student notes.
+- **Local AI Integration:** Ask questions and receive AI-generated answers using Ollama.
+- **AI Conversation History:** Store and retrieve previous questions and answers from SQLite.
+- **Database Persistence:** Store application data using SQLite and SQLAlchemy ORM.
+- **Data Validation:** Validate incoming API requests using Pydantic.
+- **Duplicate Email Protection:** Prevent duplicate student email addresses.
+- **Error Handling:** Handle missing records, invalid requests and unavailable AI services.
+- **Interactive API Documentation:** Explore and test endpoints through Swagger UI.
+- **Linux Background Service:** Run the application using systemd.
+- **Automatic Service Recovery:** Restart the application automatically when it fails.
+- **Centralized Logging:** Monitor service activity and errors using journalctl.
 
-This project uses `llama3.2:1b` through Ollama.
+## 3. Technologies Used
 
-I selected this model because:
-- It is lightweight and suitable for running locally.
-- It requires fewer system resources than larger models.
-- It allows AI question-answering without paid cloud API services.
+| Technology | Purpose |
+|---|---|
+| Python | Backend programming language |
+| FastAPI | REST API development |
+| SQLAlchemy ORM | Database operations |
+| Pydantic | Data validation |
+| SQLite | Database storage |
+| Ollama | Local AI model execution |
+| Llama 3.2:1B | AI-powered question answering |
+| Uvicorn | Running the FastAPI application |
+| Ubuntu / WSL | Linux development environment |
+| systemd | Background service management |
+| journalctl | Service log monitoring |
+| Git and GitHub | Version control and source code hosting |
 
-## Project Structure
+## 4. AI Model Selection
 
+**Model Used: `llama3.2:1b`**
+
+The project uses the Llama 3.2:1B language model through Ollama for AI-powered question answering.
+
+### Why I selected this model
+
+- It is a lightweight model suitable for local execution.
+- It requires fewer system resources compared with larger models.
+- It allows AI-powered question answering without depending on paid cloud AI APIs.
+- It can be integrated with the Python backend through Ollama's local HTTP API.
+
+Using Ollama allows the application to communicate with the locally running language model and retrieve generated answers.
+
+## 5. Project Structure
+
+```text
 LocalAIStudentProject/
+│
 ├── app/
 │   ├── __init__.py
 │   ├── main.py
@@ -60,329 +78,145 @@ LocalAIStudentProject/
 │       ├── students.py
 │       ├── notes.py
 │       └── ai.py
+│
 ├── screenshots/
+│
 ├── local-ai-student.service
 ├── requirements.txt
 ├── .gitignore
 └── README.md
+```
 
-> `students.db` and `.venv/` are generated locally and excluded from version control via `.gitignore`.
+The SQLite database (`students.db`) and virtual environment (`.venv/`) are generated locally and excluded from version control.
 
-## Prerequisites
+## 6. Installation and Running
 
-- Ubuntu (native or WSL 2 with `systemd` enabled)
-- Python 3.14 with `venv` support
-- [Ollama](https://ollama.com/) installed and running locally at `http://127.0.0.1:11434`
-- The `llama3.2:1b` model pulled locally
+### Prerequisites
 
-> **Important:** Ollama and `llama3.2:1b` must be installed locally on the machine. This project uses no cloud AI services and requires **no paid AI API key**.
+Make sure the following are available:
 
-## Setup and Running (Ubuntu / WSL)
+- Ubuntu or WSL 2 with systemd enabled.
+- Python 3 with virtual environment support.
+- Ollama installed and running.
+- The `llama3.2:1b` model downloaded locally.
 
-1. **Pull and verify the local AI model:**
-   ```bash
-   ollama pull llama3.2:1b
-   curl http://127.0.0.1:11434/api/tags
-   ```
+### Step 1: Clone the Repository
 
-2. **Create and activate a virtual environment inside the project directory:**
-   ```bash
-   cd LocalAIStudentProject
-   python3 -m venv .venv
-   source .venv/bin/activate
-   ```
+```bash
+git clone https://github.com/netrakrishnakumar2007-cell/LocalAIStudentProject.git
 
-3. **Install dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
+cd LocalAIStudentProject
+```
 
-4. **Run the API server manually:**
-   ```bash
-   uvicorn app.main:app --host 0.0.0.0 --port 8000
-   ```   (For local development with auto-reload, add `--reload`.)
+### Step 2: Download and Verify the AI Model
 
-## API Endpoints
+Download the required model using Ollama:
 
-| Method | Path | Description | Status Codes |
-|---|---|---|---|
-| GET | `/health` | Health check | 200 |
-| POST | `/students` | Create a student | 201, 409, 422 |
-| GET | `/students` | List all students | 200 |
-| GET | `/students/{id}` | Get a student by ID | 200, 404 |
-| PUT | `/students/{id}` | Update a student | 200, 404, 409, 422 |
-| DELETE | `/students/{id}` | Delete a student | 204, 404 |
-| POST | `/notes/` | Create a note | 201, 422 |
-| GET | `/notes/` | List all notes | 200 |
-| GET | `/notes/{note_id}` | Get a note by ID | 200, 404 |
-| PUT | `/notes/{note_id}` | Update a note | 200, 404, 422 |
-| DELETE | `/notes/{note_id}` | Delete a note | 204, 404 |
-| POST | `/ai/ask` | Ask the local AI model and save the Q&A | 201, 422, 502, 503 |
-| GET | `/ai/history` | Retrieve saved AI questions and answers | 200 |
+```bash
+ollama pull llama3.2:1b
+```
 
-### Example Request Bodies
+Verify the locally available models:
 
-`POST /students` / `PUT /students/{id}`:
+```bash
+ollama list
+```
+
+Check the Ollama API:
+
+```bash
+curl http://127.0.0.1:11434/api/tags
+```
+
+### Step 3: Create a Virtual Environment
+
+```bash
+python3 -m venv .venv
+```
+
+Activate the virtual environment:
+
+```bash
+source .venv/bin/activate
+```
+
+### Step 4: Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### Step 5: Run the Application
+
+Start the FastAPI application:
+
+```bash
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+For local development with automatic reload:
+
+```bash
+uvicorn app.main:app --reload
+```
+
+### Step 6: Access the API Documentation
+
+Open the following URL in your browser:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+The interactive Swagger UI allows users to explore the available endpoints, provide request data and test API operations.
+
+## 7. API Endpoints
+
+The application provides the following REST API endpoints.
+
+### Health Check
+
+| HTTP Method | Endpoint | Description |
+|---|---|---|
+| GET | `/health` | Checks whether the application is running. |
+
+### Student Management
+
+| HTTP Method | Endpoint | Description |
+|---|---|---|
+| POST | `/students` | Creates a new student record. |
+| GET | `/students` | Retrieves all student records. |
+| GET | `/students/{id}` | Retrieves a student using their ID. |
+| PUT | `/students/{id}` | Updates an existing student record. |
+| DELETE | `/students/{id}` | Deletes a student record. |
+
+### Notes Management
+
+| HTTP Method | Endpoint | Description |
+|---|---|---|
+| POST | `/notes/` | Creates a new note. |
+| GET | `/notes/` | Retrieves all notes. |
+| GET | `/notes/{note_id}` | Retrieves a note using its ID. |
+| PUT | `/notes/{note_id}` | Updates an existing note. |
+| DELETE | `/notes/{note_id}` | Deletes a note. |
+
+### AI Question Answering
+
+| HTTP Method | Endpoint | Description |
+|---|---|---|
+| POST | `/ai/ask` | Sends a question to the local AI model and saves the question-and-answer pair. |
+| GET | `/ai/history` | Retrieves previously stored AI questions and answers. |
+
+## 8. Example API Requests
+
+### Student Creation
+
+**Endpoint:** `POST /students`
+
+Request body:
+
 ```json
-   ollama pull llama3.2:1b
-   curl http://127.0.0.1:11434/api/tags
-   ```
-
-2. **Create and activate a virtual environment inside the project directory:**
-   ```bash
-   cd LocalAIStudentProject
-   python3 -m venv .venv
-   source .venv/bin/activate
-   ```
-
-3. **Install dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Run the API server manually:**
-   ```bash
-   uvicorn app.main:app --host 0.0.0.0 --port 8000
-   ```   (For local development with auto-reload, add `--reload`.)
-
-## API Endpoints
-
-| Method | Path | Description | Status Codes |
-|---|---|---|---|
-| GET | `/health` | Health check | 200 |
-| POST | `/students` | Create a student | 201, 409, 422 |
-| GET | `/students` | List all students | 200 |
-| GET | `/students/{id}` | Get a student by ID | 200, 404 |
-| PUT | `/students/{id}` | Update a student | 200, 404, 409, 422 |
-| DELETE | `/students/{id}` | Delete a student | 204, 404 |
-| POST | `/notes/` | Create a note | 201, 422 |
-| GET | `/notes/` | List all notes | 200 |
-| GET | `/notes/{note_id}` | Get a note by ID | 200, 404 |
-| PUT | `/notes/{note_id}` | Update a note | 200, 404, 422 |
-| DELETE | `/notes/{note_id}` | Delete a note | 204, 404 |
-| POST | `/ai/ask` | Ask the local AI model and save the Q&A | 201, 422, 502, 503 |
-| GET | `/ai/history` | Retrieve saved AI questions and answers | 200 |
-
-### Example Request Bodies
-
-`POST /students` / `PUT /students/{id}`:
-```json
-{   ollama pull llama3.2:1b
-   curl http://127.0.0.1:11434/api/tags
-   ```
-
-2. **Create and activate a virtual environment inside the project directory:**
-   ```bash
-   cd LocalAIStudentProject
-   python3 -m venv .venv
-   source .venv/bin/activate
-   ```
-
-3. **Install dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Run the API server manually:**
-   ```bash
-   uvicorn app.main:app --host 0.0.0.0 --port 8000
-   ```   (For local development with auto-reload, add `--reload`.)
-
-## API Endpoints
-
-| Method | Path | Description | Status Codes |
-|---|---|---|---|
-| GET | `/health` | Health check | 200 |
-| POST | `/students` | Create a student | 201, 409, 422 |
-| GET | `/students` | List all students | 200 |
-| GET | `/students/{id}` | Get a student by ID | 200, 404 |
-| PUT | `/students/{id}` | Update a student | 200, 404, 409, 422 |
-| DELETE | `/students/{id}` | Delete a student | 204, 404 |
-| POST | `/notes/` | Create a note | 201, 422 |
-| GET | `/notes/` | List all notes | 200 |
-| GET | `/notes/{note_id}` | Get a note by ID | 200, 404 |
-| PUT | `/notes/{note_id}` | Update a note | 200, 404, 422 |
-| DELETE | `/notes/{note_id}` | Delete a note | 204, 404 |
-| POST | `/ai/ask` | Ask the local AI model and save the Q&A | 201, 422, 502, 503 |
-| GET | `/ai/history` | Retrieve saved AI questions and answers | 200 |
-
-### Example Request Bodies
-
-`POST /students` / `PUT /students/{id}`:
-```json
-{   ollama pull llama3.2:1b
-   curl http://127.0.0.1:11434/api/tags
-   ```
-
-2. **Create and activate a virtual environment inside the project directory:**
-   ```bash
-   cd LocalAIStudentProject
-   python3 -m venv .venv
-   source .venv/bin/activate
-   ```
-
-3. **Install dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Run the API server manually:**
-   ```bash
-   uvicorn app.main:app --host 0.0.0.0 --port 8000
-   ```   (For local development with auto-reload, add `--reload`.)
-
-## API Endpoints
-
-| Method | Path | Description | Status Codes |
-|---|---|---|---|
-| GET | `/health` | Health check | 200 |
-| POST | `/students` | Create a student | 201, 409, 422 |
-| GET | `/students` | List all students | 200 |
-| GET | `/students/{id}` | Get a student by ID | 200, 404 |
-| PUT | `/students/{id}` | Update a student | 200, 404, 409, 422 |
-| DELETE | `/students/{id}` | Delete a student | 204, 404 |
-| POST | `/notes/` | Create a note | 201, 422 |
-| GET | `/notes/` | List all notes | 200 |
-| GET | `/notes/{note_id}` | Get a note by ID | 200, 404 |
-| PUT | `/notes/{note_id}` | Update a note | 200, 404, 422 |
-| DELETE | `/notes/{note_id}` | Delete a note | 204, 404 |
-| POST | `/ai/ask` | Ask the local AI model and save the Q&A | 201, 422, 502, 503 |
-| GET | `/ai/history` | Retrieve saved AI questions and answers | 200 |
-
-### Example Request Bodies
-
-`POST /students` / `PUT /students/{id}`:
-```json
-{   ollama pull llama3.2:1b
-   curl http://127.0.0.1:11434/api/tags
-   ```
-
-2. **Create and activate a virtual environment inside the project directory:**
-   ```bash
-   cd LocalAIStudentProject
-   python3 -m venv .venv
-   source .venv/bin/activate
-   ```
-
-3. **Install dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Run the API server manually:**
-   ```bash
-   uvicorn app.main:app --host 0.0.0.0 --port 8000
-   ```   (For local development with auto-reload, add `--reload`.)
-
-## API Endpoints
-
-| Method | Path | Description | Status Codes |
-|---|---|---|---|
-| GET | `/health` | Health check | 200 |
-| POST | `/students` | Create a student | 201, 409, 422 |
-| GET | `/students` | List all students | 200 |
-| GET | `/students/{id}` | Get a student by ID | 200, 404 |
-| PUT | `/students/{id}` | Update a student | 200, 404, 409, 422 |
-| DELETE | `/students/{id}` | Delete a student | 204, 404 |
-| POST | `/notes/` | Create a note | 201, 422 |
-| GET | `/notes/` | List all notes | 200 |
-| GET | `/notes/{note_id}` | Get a note by ID | 200, 404 |
-| PUT | `/notes/{note_id}` | Update a note | 200, 404, 422 |
-| DELETE | `/notes/{note_id}` | Delete a note | 204, 404 |
-| POST | `/ai/ask` | Ask the local AI model and save the Q&A | 201, 422, 502, 503 |
-| GET | `/ai/history` | Retrieve saved AI questions and answers | 200 |
-
-### Example Request Bodies
-
-`POST /students` / `PUT /students/{id}`:
-```json
-{   ollama pull llama3.2:1b
-   curl http://127.0.0.1:11434/api/tags
-   ```
-
-2. **Create and activate a virtual environment inside the project directory:**
-   ```bash
-   cd LocalAIStudentProject
-   python3 -m venv .venv
-   source .venv/bin/activate
-   ```
-
-3. **Install dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Run the API server manually:**
-   ```bash
-   uvicorn app.main:app --host 0.0.0.0 --port 8000
-   ```   (For local development with auto-reload, add `--reload`.)
-
-## API Endpoints
-
-| Method | Path | Description | Status Codes |
-|---|---|---|---|
-| GET | `/health` | Health check | 200 |
-| POST | `/students` | Create a student | 201, 409, 422 |
-| GET | `/students` | List all students | 200 |
-| GET | `/students/{id}` | Get a student by ID | 200, 404 |
-| PUT | `/students/{id}` | Update a student | 200, 404, 409, 422 |
-| DELETE | `/students/{id}` | Delete a student | 204, 404 |
-| POST | `/notes/` | Create a note | 201, 422 |
-| GET | `/notes/` | List all notes | 200 |
-| GET | `/notes/{note_id}` | Get a note by ID | 200, 404 |
-| PUT | `/notes/{note_id}` | Update a note | 200, 404, 422 |
-| DELETE | `/notes/{note_id}` | Delete a note | 204, 404 |
-| POST | `/ai/ask` | Ask the local AI model and save the Q&A | 201, 422, 502, 503 |
-| GET | `/ai/history` | Retrieve saved AI questions and answers | 200 |
-
-### Example Request Bodies
-
-`POST /students` / `PUT /students/{id}`:
-```json
-{   ollama pull llama3.2:1b
-   curl http://127.0.0.1:11434/api/tags
-   ```
-
-2. **Create and activate a virtual environment inside the project directory:**
-   ```bash
-   cd LocalAIStudentProject
-   python3 -m venv .venv
-   source .venv/bin/activate
-   ```
-
-3. **Install dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Run the API server manually:**
-   ```bash
-   uvicorn app.main:app --host 0.0.0.0 --port 8000
-   ```   (For local development with auto-reload, add `--reload`.)
-
-## API Endpoints
-
-| Method | Path | Description | Status Codes |
-|---|---|---|---|
-| GET | `/health` | Health check | 200 |
-| POST | `/students` | Create a student | 201, 409, 422 |
-| GET | `/students` | List all students | 200 |
-| GET | `/students/{id}` | Get a student by ID | 200, 404 |
-| PUT | `/students/{id}` | Update a student | 200, 404, 409, 422 |
-| DELETE | `/students/{id}` | Delete a student | 204, 404 |
-| POST | `/notes/` | Create a note | 201, 422 |
-| GET | `/notes/` | List all notes | 200 |
-| GET | `/notes/{note_id}` | Get a note by ID | 200, 404 |
-| PUT | `/notes/{note_id}` | Update a note | 200, 404, 422 |
-| DELETE | `/notes/{note_id}` | Delete a note | 204, 404 |
-| POST | `/ai/ask` | Ask the local AI model and save the Q&A | 201, 422, 502, 503 |
-| GET | `/ai/history` | Retrieve saved AI questions and answers | 200 |
-
-### Example Request Bodies
-
-`POST /students` / `PUT /students/{id}`:
-```json
-{{
+{
   "name": "Alice Smith",
   "age": 21,
   "email": "alice@example.com",
@@ -390,121 +224,216 @@ LocalAIStudentProject/
 }
 ```
 
-Validation rules:
-- `name`: string, 1–200 characters
-- `age`: integer, `1`–`149`- `email`: valid email format, 3–254 characters, unique across students
-- `course`: string, 1–200 characters
+### Notes Creation
 
-`POST /ai/ask`:
+**Endpoint:** `POST /notes/`
+
+Request body:
+
+```json
+{
+  "title": "Learning FastAPI",
+  "content": "Practising CRUD operations using FastAPI and SQLite."
+}
+```
+
+### AI Question Answering
+
+**Endpoint:** `POST /ai/ask`
+
+Request body:
+
 ```json
 {
   "question": "What is Python?"
 }
 ```
 
-Validation rules:
-- `question`: non-empty string (whitespace trimmed), 1–4000 characters
+The application sends the question to the locally running Ollama model and returns the generated answer. The question and answer are also stored in the database and can be retrieved through `/ai/history`.
 
-Response (`201`):
-```json
-{
-  "id": 1,
-  "question": "What is Python?",
-  "answer": "...",
-  "model": "llama3.2:1b",
-  "created_at": "2026-12-27T00:00:00"
-}
+## 9. Swagger API Documentation
+
+FastAPI provides interactive API documentation for exploring and testing the application.
+
+While the application is running, the following URLs are available:
+
+| Documentation | URL |
+|---|---|
+| Swagger UI | `http://127.0.0.1:8000/docs` |
+| OpenAPI Schema | `http://127.0.0.1:8000/openapi.json` |
+| ReDoc | `http://127.0.0.1:8000/redoc` |
+
+## 10. Running as a Linux Background Service
+
+The application is configured to run as a background service using **systemd** in Ubuntu/WSL.
+
+The service configuration provides:
+
+- Background execution of the FastAPI application.
+- Automatic service startup.
+- Automatic restart when the application fails.
+- Centralized service logging through journalctl.
+
+The service uses the following restart configuration:
+
+```ini
+Restart=on-failure
+RestartSec=5
 ```
-`POST /notes/` and `PUT /notes/{note_id}`:
 
-{
-  "title": "Learning FastAPI",
-  "content": "Practising CRUD operations using FastAPI and SQLite."
-}
+### Install and Enable the Service
 
-Validation rules:
-- title: string, 1–200 characters
-- content: non-empty strin
+The project includes `local-ai-student.service`.
 
-## Swagger Documentation
-
-While the server is running, open the interactive Swagger UI in your browser:
-
-- **Swagger UI:** `http://127.0.0.1:8000/docs`
-- **OpenAPI Schema:** `http://127.0.0.1:8000/openapi.json`
-- **ReDoc:** `http://127.0.0.1:8000/redoc`
-
-## Running as a `systemd` Service
-
-`local-ai-student.service` runs Uvicorn using the project's `.venv`, binds to `0.0.0.0:8000`, orders startup after `network-online.target` and `ollama.service`, restarts automatically on failure (`Restart=on-failure`, `RestartSec=5`), and sends output to the systemd journal.
-
-> Before installing on another machine or user account, update `User`, `Group`, `WorkingDirectory`, `Environment`, and `ExecStart` inside `local-ai-student.service` to match your system.
-
-### Install and Enable
+Copy the service file into the systemd directory:
 
 ```bash
 sudo cp local-ai-student.service /etc/systemd/system/local-ai-student.service
+```
+
+Reload systemd:
+
+```bash
 sudo systemctl daemon-reload
+```
+
+Enable and start the service:
+
+```bash
 sudo systemctl enable --now local-ai-student.service
 ```
 
 ### Manage the Service
 
+Check service status:
+
 ```bash
-# Start
-sudo systemctl start local-ai-student.service
-
-# Stop
-sudo systemctl stop local-ai-student.service
-
-# Restart
-sudo systemctl restart local-ai-student.service
-
-# Check status
 sudo systemctl status local-ai-student.service
 ```
 
-### View Logs (`journalctl`)
+Start the service:
 
 ```bash
-# Follow live logs
-sudo journalctl -u local-ai-student.service -f
-
-# View recent log lines
-sudo journalctl -u local-ai-student.service -n 50 --no-pager
-
-# View logs from the current boot
-sudo journalctl -u local-ai-student.service -b --no-pager
+sudo systemctl start local-ai-student.service
 ```
 
-## Database and Configuration Details
+Stop the service:
 
-- **Database engine:** SQLite stored at `<project-root>/students.db` (resolved dynamically from `app/database.py` using `pathlib.Path`).
-- **Connection settings:** SQLAlchemy `create_engine` with `check_same_thread=False`, `SessionLocal(autocommit=False, autoflush=False, bind=engine)`.
-- **Automatic schema creation:** On application startup, FastAPI's `lifespan` handler runs `Base.metadata.create_all(bind=engine)`.
-- **Tables:**
-  - `students`: `id` (PK, integer), `name` (string, not null), `age` (integer, not null), `email` (string, not null, unique), `course` (string, not null)
-  - `ai_history`: `id` (PK, integer), `question` (text, not null), `answer` (text, not null), `model` (string, not null), `created_at` (timezone-aware datetime, not null, UTC default)
-- **Ollama configuration (`app/routers/ai.py`):**
-  - Base URL: `http://127.0.0.1:11434` (`/api/generate` with `stream: false`)
-  - Model: `llama3.2:1b`
-  - Request timeout: `60` seconds
-  - Unreachable service returns `503 Service Unavailable`; HTTP errors, invalid JSON, or empty responses return `502 Bad Gateway`.
-- **Server binding:** `0.0.0.0:8000` (configured in `local-ai-student.service`).
-- **Version control hygiene:** `.gitignore` excludes `.venv/`, `students.db`, `*.db`, `*.db-shm`, `*.db-wal`, `__pycache__/`, `*.py[cod]`, `.pytest_cache/`, `.coverage`, `.env`, `.idea/`, `.vscode/`, and temporary files.
+```bash
+sudo systemctl stop local-ai-student.service
+```
 
-## Challenges Faced and Solutions
+Restart the service:
 
-**Problem:** Initially, I needed to understand how to keep my FastAPI application running in the background and make it restart automatically if it stopped unexpectedly.
+```bash
+sudo systemctl restart local-ai-student.service
+```
 
-**Solution:** I configured a systemd service with `Restart=on-failure`. I tested it by terminating the running process and verified that systemd automatically restarted the application.
+### Monitor Service Logs
 
-## Screenshots
+View service logs:
 
-The following screenshots demonstrate the project implementation and testing:
+```bash
+sudo journalctl -u local-ai-student.service
+```
 
-1. Ollama model availability and response.
-2. Notes CRUD endpoints and successful API requests.
-3. AI question answering and saved AI history.
-4. systemd service status and automatic restart.
-5. journalctl service logs.
+View the latest 50 log entries:
+
+```bash
+sudo journalctl -u local-ai-student.service -n 50 --no-pager
+```
+
+Monitor logs continuously:
+
+```bash
+sudo journalctl -u local-ai-student.service -f
+```
+
+## 11. Challenge Faced and Solution
+
+### Challenge: Running the FastAPI Application as a Reliable Background Service
+
+Initially, the FastAPI application was executed manually through the terminal. I wanted the application to continue running in the background and recover automatically if the process stopped unexpectedly.
+
+### Solution
+
+I configured a Linux systemd service for the FastAPI application.
+
+I used `Restart=on-failure` to enable automatic recovery and `journalctl` to monitor service activity and errors.
+
+To verify the configuration, I tested the service by terminating its running process and checking whether systemd automatically restarted it.
+
+This helped me understand Linux service management, automatic process recovery and application logging.
+
+## 12. GitHub and Version Control
+
+Git and GitHub are used to maintain and host the project source code.
+
+The `.gitignore` file excludes private and unnecessary files from version control, including:
+
+```gitignore
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.db
+*.db-shm
+*.db-wal
+.env
+.idea/
+.vscode/
+```
+
+This prevents virtual environments, Python cache files, local databases and environment-variable files from being included in the repository.
+
+## 13. Project Screenshots
+
+The following screenshots demonstrate the implementation and successful testing of the project's major features.
+
+### 1. Ollama Model
+
+Shows the locally available AI model and its response.
+
+![Ollama Model](screenshots/01-ollama-model.png)
+
+### 2. CRUD API Operation
+
+Shows a successful Notes CRUD API response.
+
+![CRUD API Response](screenshots/03-notes-crud-response-success.png)
+
+### 3. AI Question Answering
+
+Shows a question submitted to the local AI model and its generated answer.
+
+![AI Question Answer](screenshots/06-ai-ask-response.png)
+
+### 4. Systemd Service Status
+
+Shows the application running as a Linux background service.
+
+![Systemd Service Status](screenshots/08-systemd-status.png)
+
+### 5. Journal Logs
+
+Shows application service logs captured using journalctl.
+
+![Journal Logs](screenshots/09-journal-logs.png)
+
+## 14. Learning Outcomes
+
+Through this project, I gained practical experience in:
+
+- Developing REST APIs using Python and FastAPI.
+- Implementing CRUD operations.
+- Working with SQLite and SQLAlchemy ORM.
+- Validating API data using Pydantic.
+- Integrating a locally running AI language model using Ollama.
+- Understanding Linux commands and systemd service management.
+- Configuring automatic service recovery.
+- Monitoring application logs using journalctl.
+- Managing project source code using Git and GitHub.
+
+---
+
+**Built with Python, FastAPI, SQLite and Local AI.**
